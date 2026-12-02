@@ -1,4 +1,4 @@
-name: Actualizar VI-Patch JSON
+name: Actualizar Payloads JSON
 
 on:
   schedule:
