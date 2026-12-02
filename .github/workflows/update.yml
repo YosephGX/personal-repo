@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Consultar última versión de ZiZc3/VI-Patch
+      - name: Consultar última versión de Payloads
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -28,11 +28,11 @@ jobs:
 
           cat <<EOF > payloads.json
           {
-            "name": "VI-Patch Auto-Tracker",
+            "name": "My Personal REPO",
             "payloads": [
               {
                 "name": "VI-Patch",
-                "description": "Parches 60 FPS, clima y mejoras para GTA VI (ZiZc3)",
+                "description": "Parches, clima y mejoras para GTA VI (ZiZc3)",
                 "version": "$VERSION",
                 "url": "$ELF_URL"
               }
