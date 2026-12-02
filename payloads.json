@@ -1,9 +1,9 @@
 {
-  "name": "VI-Patch Auto-Tracker",
+  "name": "My Personal REPO",
   "payloads": [
     {
       "name": "VI-Patch",
-      "description": "Parches 60 FPS, clima y mejoras para GTA VI (ZiZc3)",
+      "description": "Parches, clima y mejoras para GTA VI (ZiZc3)",
       "version": "1.9.1",
       "url": "https://github.com/ZiZc3/VI-Patch/releases/download/v1.9.1/vi-patch.elf"
     }
