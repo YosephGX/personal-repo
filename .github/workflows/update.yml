@@ -14,35 +14,51 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Consultar última versión de Payloads
+      - name: Generar payloads.json
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG=$(gh api repos/ZiZc3/VI-Patch/releases/latest --jq '.tag_name')
-          VERSION=${TAG#v}
-          ELF_URL=$(gh api repos/ZiZc3/VI-Patch/releases/latest --jq '.assets[] | select(.name=="vi-patch.elf") | .browser_download_url')
+          set -euo pipefail
+
+          # Una sola llamada a la API y luego extraemos todo de ahí
+          RELEASE=$(gh api repos/ZiZc3/VI-Patch/releases/latest)
+
+          TAG=$(jq -r '.tag_name' <<< "$RELEASE")
+          VERSION="${TAG#v}"
+          ELF_URL=$(jq -r '[.assets[] | select(.name=="vi-patch.elf") | .browser_download_url][0] // empty' <<< "$RELEASE")
+          PUBLISHED=$(jq -r '.published_at' <<< "$RELEASE")
+          LAST_UPDATE=$(date -u -d "$PUBLISHED" +%d.%m.%Y)
 
           if [ -z "$ELF_URL" ]; then
-            ELF_URL="https://github.com"
+            echo "::error::No se encontró vi-patch.elf en la release $TAG"
+            exit 1
           fi
 
-          cat <<EOF > payloads.json
-          {
-            "name": "My Personal REPO",
-            "payloads": [
-              {
-                "name": "VI-Patch",
-                "description": "Parches, clima y mejoras para GTA VI (ZiZc3)",
-                "version": "$VERSION",
-                "url": "$ELF_URL"
-              }
-            ]
-          }
-          EOF
+          jq -n \
+            --arg filename "vi-patch_${VERSION}.elf" \
+            --arg url "$ELF_URL" \
+            --arg last_update "$LAST_UPDATE" \
+            --arg version "v${VERSION}" \
+            '{
+              name: "My Personal REPO",
+              payloads: [
+                {
+                  name: "VI-Patch",
+                  filename: $filename,
+                  url: $url,
+                  source: "https://github.com/ZiZc3/VI-Patch",
+                  description: "Parches, clima y mejoras para GTA VI (ZiZc3)",
+                  last_update: $last_update,
+                  version: $version
+                }
+              ]
+            }' > payloads.json
+
+          cat payloads.json
 
       - name: Guardar payloads.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add payloads.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Actualizar VI-Patch" && git push)
+          git diff --staged --quiet || (git commit -m "Actualizar VI-Patch" && git push)
