@@ -1,0 +1,47 @@
+name: Actualizar VI-Patch JSON
+
+on:
+  schedule:
+    - cron: '0 * * * *' # Revisa cada hora si hay versión nueva
+  workflow_dispatch:     # Permite ejecutarlo manualmente cuando quieras
+
+permissions:
+  contents: write
+
+jobs:
+  update-json:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Consultar última versión de ZiZc3/VI-Patch
+        run: |
+          RELEASE_DATA=$(curl -s https://github.com)
+          TAG=$(echo "$RELEASE_DATA" | jq -r '.tag_name')
+          VERSION=${TAG#v}
+          ELF_URL=$(echo "$RELEASE_DATA" | jq -r '.assets[] | select(.name=="vi-patch.elf") | .browser_download_url')
+
+          if [ -z "$ELF_URL" ] || [ "$ELF_URL" == "null" ]; then
+            ELF_URL="https://github.com"
+          fi
+
+          cat <<EOF > payloads.json
+          {
+            "name": "VI-Patch Auto-Tracker",
+            "payloads": [
+              {
+                "name": "VI-Patch",
+                "description": "Parches 60 FPS, clima y mejoras para GTA VI (ZiZc3)",
+                "version": "$VERSION",
+                "url": "$ELF_URL"
+              }
+            ]
+          }
+          EOF
+
+      - name: Guardar payloads.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@://github.com"
+          git add payloads.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Actualizar VI-Patch" && git push)
