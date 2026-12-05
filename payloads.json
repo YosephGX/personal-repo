@@ -3,12 +3,12 @@
   "payloads": [
     {
       "name": "VI-Patch",
-      "filename": "vi-patch_1.9.3.elf",
-      "url": "https://github.com/ZiZc3/VI-Patch/releases/download/v1.9.3/vi-patch.elf",
+      "filename": "vi-patch_1.9.4.elf",
+      "url": "https://github.com/ZiZc3/VI-Patch/releases/download/v1.9.4/vi-patch.elf",
       "source": "https://github.com/ZiZc3/VI-Patch",
       "description": "Parches, clima y mejoras para GTA VI (ZiZc3)",
       "last_update": "04.12.2026",
-      "version": "v1.9.3"
+      "version": "v1.9.4"
     }
   ]
 }
